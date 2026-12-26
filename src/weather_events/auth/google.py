@@ -31,6 +31,8 @@ import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import lru_cache
+from typing import Any
+from urllib.parse import quote, urlencode
 
 import httpx
 
@@ -152,7 +154,7 @@ class GoogleOAuth:
             "prompt": prompt,
         }
 
-        query = "&".join(f"{k}={v}" for k, v in params.items())
+        query = urlencode(params, quote_via=quote)
         return f"{GOOGLE_AUTHORIZE_URL}?{query}"
 
     async def exchange_code(self, code: str) -> GoogleTokens:

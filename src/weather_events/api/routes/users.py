@@ -6,12 +6,13 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from weather_events.auth.dependencies import get_current_user, require_admin
+from weather_events.config import get_settings
 from weather_events.database.connection import get_db_session
 from weather_events.database.models import User
 
@@ -57,6 +58,7 @@ async def get_current_user_profile(
 
 @router.delete("/me")
 async def delete_current_user(
+    response: Response,
     user: User = Depends(get_current_user),  # noqa: B008
     db: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> dict[Any, Any]:
@@ -66,6 +68,14 @@ async def delete_current_user(
     """
     await db.delete(user)
     await db.commit()
+
+    settings = get_settings()
+    response.delete_cookie(
+        key=settings.session_cookie_name,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+    )
 
     return {"status": "deleted"}
 
@@ -85,8 +95,7 @@ async def list_users(
     users = result.scalars().all()
 
     # Get total count
-    count_result = await db.execute(select(User))
-    total = len(count_result.scalars().all())
+    total = (await db.execute(select(func.count()).select_from(User))).scalar_one()
 
     return UserListResponse(
         users=[

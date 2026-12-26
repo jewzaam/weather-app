@@ -71,10 +71,10 @@ Authentication uses Google OAuth with minimal scopes:
 
 ### OAuth Security
 
-- **State Parameter**: Random token prevents CSRF
-- **PKCE**: Optional but recommended for added security
+- **State Parameter**: Random single-use token with a 10 minute lifetime, kept in process memory (not bound to the browser session)
+- **PKCE**: Not implemented
 - **Token Storage**: Encrypted at rest
-- **Automatic Refresh**: Tokens refreshed before expiry
+- **Token Refresh**: Not automatic yet; the calendar client is not given the OAuth client credentials needed to refresh
 
 ### Session Management
 
@@ -96,7 +96,8 @@ Sessions use signed JWT tokens:
 - 7-day expiration (configurable)
 - HTTP-only cookies prevent XSS access
 - Secure flag in production (HTTPS only)
-- SameSite=Lax prevents CSRF
+- SameSite=Lax mitigates cross-site request forgery (CSRF tokens exist in `auth/session.py` but are not enforced on routes)
+- Sessions are stateless: logout clears the cookie but does not revoke the token before it expires
 
 ## Data Encryption
 
@@ -134,7 +135,7 @@ Sensitive data (OAuth tokens) is encrypted using Fernet (AES-128-CBC):
 ### Key Management
 
 - **SECRET_KEY**: Primary secret for signing and encryption
-- **ENCRYPTION_SALT**: Derived from SECRET_KEY if not set
+- **ENCRYPTION_SALT**: Derived deterministically from SECRET_KEY if not set
 - **Key Rotation**: Re-encrypt data with new key
 
 ### What's Encrypted
@@ -144,7 +145,7 @@ Sensitive data (OAuth tokens) is encrypted using Fernet (AES-128-CBC):
 | OAuth Access Token | Yes | Short-lived |
 | OAuth Refresh Token | Yes | Long-lived, sensitive |
 | User Email | No | Used for identification |
-| Calendar Data | No | Cached, not sensitive |
+| Calendar Data | No | Cached in plaintext; titles, descriptions and locations can be personal |
 | User Settings | No | Preferences only |
 
 ## Database Security

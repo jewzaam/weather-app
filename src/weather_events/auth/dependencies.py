@@ -26,7 +26,7 @@ from __future__ import annotations
 import logging
 import uuid
 
-from fastapi import Cookie, Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,13 +37,12 @@ from weather_events.database.models import User
 logger = logging.getLogger(__name__)
 
 
-async def get_session_data(
-    session_cookie: str | None = Cookie(default=None, alias="weather_session"),
-) -> SessionData | None:
+async def get_session_data(request: Request) -> SessionData | None:
     """Extract and verify session data from cookie.
 
     Returns None if no session or invalid session.
     """
+    session_cookie = request.cookies.get(get_settings().session_cookie_name)
     if not session_cookie:
         return None
 

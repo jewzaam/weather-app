@@ -108,7 +108,7 @@ def verify_session_token(token: str) -> SessionData | None:
             algorithms=[ALGORITHM],
         )
     except JWTError as e:
-        logger.debug(f"Session token verification failed: {e}")
+        logger.warning(f"Session token verification failed: {e}")
         return None
 
     # Verify token type

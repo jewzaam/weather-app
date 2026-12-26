@@ -63,15 +63,7 @@ function process_events(days_from_today) {
   }
 
   log_start("process_events("+days_from_today+")");
-  try {
-    process_events_for_day(days_from_today);
-  } finally {
-    // always close the run record, even when processing throws
-    log_stop("process_events("+days_from_today+")");
-  }
-}
 
-function process_events_for_day(days_from_today) {
   var target = new Date();
   target.setDate(target.getDate() + days_from_today);
   
@@ -123,6 +115,8 @@ function process_events_for_day(days_from_today) {
   } else {
     debug("skipping sleep: " + sleep_ms)
   }
+
+  log_stop("process_events("+days_from_today+")");
 }
 
 function process_event(e) {

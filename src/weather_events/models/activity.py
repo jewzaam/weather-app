@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from weather_events.models.event import EventType
 
 
-class ActivityCategory(str, Enum):
+class ActivityCategory(str, Enum):  # noqa: UP042
     """High-level activity categories."""
 
     EXERCISE = "exercise"
@@ -24,8 +24,12 @@ class ActivityCategory(str, Enum):
 class TemperatureRange(BaseModel):
     """Temperature range constraints."""
 
-    min_c: float | None = Field(default=None, description="Minimum temperature in Celsius")
-    max_c: float | None = Field(default=None, description="Maximum temperature in Celsius")
+    min_c: float | None = Field(
+        default=None, description="Minimum temperature in Celsius"
+    )
+    max_c: float | None = Field(
+        default=None, description="Maximum temperature in Celsius"
+    )
     ideal_min_c: float | None = Field(
         default=None, description="Ideal minimum temperature in Celsius"
     )
@@ -37,9 +41,7 @@ class TemperatureRange(BaseModel):
         """Check if temperature is within acceptable range."""
         if self.min_c is not None and temp_c < self.min_c:
             return False
-        if self.max_c is not None and temp_c > self.max_c:
-            return False
-        return True
+        return not (self.max_c is not None and temp_c > self.max_c)
 
     def is_ideal(self, temp_c: float) -> bool:
         """Check if temperature is within ideal range."""
@@ -65,9 +67,9 @@ class WindConstraints(BaseModel):
         """Check if wind conditions are acceptable."""
         if self.max_speed_ms is not None and speed_ms > self.max_speed_ms:
             return False
-        if gust_ms and self.max_gust_ms is not None and gust_ms > self.max_gust_ms:
-            return False
-        return True
+        return not (
+            gust_ms and self.max_gust_ms is not None and gust_ms > self.max_gust_ms
+        )
 
 
 class CloudConstraints(BaseModel):
@@ -88,14 +90,15 @@ class PrecipitationConstraints(BaseModel):
     """Precipitation constraints for an activity."""
 
     max_probability_percent: float | None = Field(
-        default=None, ge=0, le=100, description="Maximum acceptable precipitation probability"
+        default=None,
+        ge=0,
+        le=100,
+        description="Maximum acceptable precipitation probability",
     )
     allow_light_rain: bool = Field(
         default=False, description="Whether light rain is acceptable"
     )
-    allow_snow: bool = Field(
-        default=False, description="Whether snow is acceptable"
-    )
+    allow_snow: bool = Field(default=False, description="Whether snow is acceptable")
 
 
 class SunConstraints(BaseModel):
@@ -182,12 +185,8 @@ class ActivityRequirements(BaseModel):
     max_uv_index: float | None = Field(
         default=None, description="Maximum acceptable UV index"
     )
-    require_daylight: bool = Field(
-        default=False, description="Require daylight hours"
-    )
-    require_darkness: bool = Field(
-        default=False, description="Require darkness"
-    )
+    require_daylight: bool = Field(default=False, description="Require daylight hours")
+    require_darkness: bool = Field(default=False, description="Require darkness")
 
 
 class Activity(BaseModel):
@@ -238,7 +237,7 @@ def create_running_activity() -> Activity:
         requirements=ActivityRequirements(
             temperature=TemperatureRange(
                 min_c=-15,  # Can run in cold with proper gear
-                max_c=35,   # Heat safety limit
+                max_c=35,  # Heat safety limit
                 ideal_min_c=10,
                 ideal_max_c=20,
             ),

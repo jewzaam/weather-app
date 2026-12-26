@@ -102,11 +102,11 @@ It aggregates data from NOAA models (GFS, HRRR, NBM).
 | moonPhase | astronomical.moon_phase | 0-1 |
 | temperatureHigh | (daily high) | Not in hourly |
 | temperatureLow | (daily low) | Not in hourly |
-"""
+"""  # noqa: E501
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from weather_events.models.location import Coordinates
@@ -119,8 +119,11 @@ from weather_events.models.weather import (
     WeatherCondition,
     Wind,
 )
-from weather_events.providers.base import AuthenticationError, ProviderError, WeatherProvider
-
+from weather_events.providers.base import (
+    AuthenticationError,
+    ProviderError,
+    WeatherProvider,
+)
 
 # Icon to WeatherCondition mapping
 ICON_TO_CONDITION: dict[str, WeatherCondition] = {
@@ -150,7 +153,7 @@ def _unix_to_datetime(timestamp: int | float | None) -> datetime | None:
     """Convert Unix timestamp to datetime."""
     if timestamp is None:
         return None
-    return datetime.fromtimestamp(timestamp, tz=timezone.utc)
+    return datetime.fromtimestamp(timestamp, tz=UTC)
 
 
 class PirateWeatherProvider(WeatherProvider):
@@ -253,7 +256,7 @@ class PirateWeatherProvider(WeatherProvider):
                 f"Failed to parse response: {e}",
                 provider=self.name,
                 response_body=response.text,
-            )
+            ) from e
 
         return self._translate_response(data, coordinates)
 
@@ -266,7 +269,7 @@ class PirateWeatherProvider(WeatherProvider):
 
         See module docstring for detailed field mapping.
         """
-        generated_at = datetime.now(timezone.utc)
+        generated_at = datetime.now(UTC)
         hourly: list[HourlyForecast] = []
 
         # Extract timezone

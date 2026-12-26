@@ -95,6 +95,11 @@ strict = true
 warn_return_any = true
 warn_unused_configs = true
 
+# Third-party packages that ship no type information (no py.typed, no stubs).
+[[tool.mypy.overrides]]
+module = ["astropy", "astropy.*", "googleapiclient.*", "jose"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

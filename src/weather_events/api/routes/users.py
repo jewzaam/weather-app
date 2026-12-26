@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -39,7 +40,7 @@ class UserListResponse(BaseModel):
 
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_profile(
-    user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),  # noqa: B008
 ) -> UserResponse:
     """Get the current user's profile."""
     return UserResponse(
@@ -56,9 +57,9 @@ async def get_current_user_profile(
 
 @router.delete("/me")
 async def delete_current_user(
-    user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db_session),
-) -> dict:
+    user: User = Depends(get_current_user),  # noqa: B008
+    db: AsyncSession = Depends(get_db_session),  # noqa: B008
+) -> dict[Any, Any]:
     """Delete the current user's account.
 
     This permanently deletes the user and all associated data.
@@ -74,15 +75,13 @@ async def delete_current_user(
 
 @router.get("/", response_model=UserListResponse)
 async def list_users(
-    admin: User = Depends(require_admin),
-    db: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(require_admin),  # noqa: B008
+    db: AsyncSession = Depends(get_db_session),  # noqa: B008
     skip: int = 0,
     limit: int = 50,
 ) -> UserListResponse:
     """List all users (admin only)."""
-    result = await db.execute(
-        select(User).offset(skip).limit(limit)
-    )
+    result = await db.execute(select(User).offset(skip).limit(limit))
     users = result.scalars().all()
 
     # Get total count
@@ -110,9 +109,9 @@ async def list_users(
 @router.patch("/{user_id}/admin")
 async def toggle_admin(
     user_id: uuid.UUID,
-    admin: User = Depends(require_admin),
-    db: AsyncSession = Depends(get_db_session),
-) -> dict:
+    admin: User = Depends(require_admin),  # noqa: B008
+    db: AsyncSession = Depends(get_db_session),  # noqa: B008
+) -> dict[Any, Any]:
     """Toggle admin status for a user (admin only)."""
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()

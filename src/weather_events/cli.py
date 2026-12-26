@@ -7,7 +7,8 @@ import sys
 def main() -> int:
     """Main entry point for the CLI."""
     parser = argparse.ArgumentParser(
-        description="Weather Event Recommendations - Plan outdoor activities based on weather"
+        description="Weather Event Recommendations - "
+        "Plan outdoor activities based on weather"
     )
     parser.add_argument(
         "--version",

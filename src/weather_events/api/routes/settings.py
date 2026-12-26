@@ -5,9 +5,7 @@ Handles user preferences and configuration.
 
 from __future__ import annotations
 
-from typing import Any
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -86,8 +84,8 @@ class UserSettingsUpdate(BaseModel):
 
 @router.get("/", response_model=UserSettingsResponse)
 async def get_settings(
-    user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db_session),
+    user: User = Depends(get_current_user),  # noqa: B008
+    db: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> UserSettingsResponse:
     """Get the current user's settings."""
     result = await db.execute(
@@ -136,8 +134,8 @@ async def get_settings(
 @router.patch("/", response_model=UserSettingsResponse)
 async def update_settings(
     data: UserSettingsUpdate,
-    user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db_session),
+    user: User = Depends(get_current_user),  # noqa: B008
+    db: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> UserSettingsResponse:
     """Update the current user's settings."""
     result = await db.execute(

@@ -107,11 +107,11 @@ Source: https://docs.api.met.no/doc/locationforecast/datamodel.html
 | heavysnow* | HEAVY_SNOW |
 | sleet* | SLEET |
 | thunder* | THUNDERSTORM |
-"""
+"""  # noqa: E501
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from weather_events.models.location import Coordinates
@@ -124,7 +124,6 @@ from weather_events.models.weather import (
     Wind,
 )
 from weather_events.providers.base import ProviderError, WeatherProvider
-
 
 # Symbol code to WeatherCondition mapping
 SYMBOL_TO_CONDITION: dict[str, WeatherCondition] = {
@@ -184,7 +183,7 @@ class MetNoProvider(WeatherProvider):
                 Coordinates(latitude=59.9139, longitude=10.7522)
             )
         ```
-    """
+    """  # noqa: E501
 
     name = "metno"
     base_url = "https://api.met.no/weatherapi/locationforecast/2.0"
@@ -249,7 +248,7 @@ class MetNoProvider(WeatherProvider):
                 f"Failed to parse response: {e}",
                 provider=self.name,
                 response_body=response.text,
-            )
+            ) from e
 
         forecast = self._translate_response(data, coordinates)
 
@@ -276,7 +275,7 @@ class MetNoProvider(WeatherProvider):
         try:
             generated_at = datetime.fromisoformat(updated_at_str.replace("Z", "+00:00"))
         except ValueError:
-            generated_at = datetime.now(timezone.utc)
+            generated_at = datetime.now(UTC)
 
         # Parse hourly forecasts
         hourly: list[HourlyForecast] = []

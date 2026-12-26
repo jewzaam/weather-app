@@ -32,7 +32,12 @@ function process_future() {
 }
 
 function was_accepted(event) {
-  return (event.getGuestList().length == 0 || event.getGuestByEmail(Session.getActiveUser().getEmail()).getGuestStatus() != event.getMyStatus().NO)
+  if (event.getGuestList().length == 0) {
+    return true;
+  }
+  var me = event.getGuestByEmail(Session.getActiveUser().getEmail());
+  // not on the guest list (e.g. a calendar shared with me): treat as accepted
+  return (me == null || me.getGuestStatus() != event.getMyStatus().NO)
 }
 
 function can_process(event) {
@@ -58,7 +63,15 @@ function process_events(days_from_today) {
   }
 
   log_start("process_events("+days_from_today+")");
+  try {
+    process_events_for_day(days_from_today);
+  } finally {
+    // always close the run record, even when processing throws
+    log_stop("process_events("+days_from_today+")");
+  }
+}
 
+function process_events_for_day(days_from_today) {
   var target = new Date();
   target.setDate(target.getDate() + days_from_today);
   
@@ -69,6 +82,10 @@ function process_events(days_from_today) {
   var outside_cals = [CalendarApp.getCalendarsByName(CALENDAR_NAME_RUN)[0], CalendarApp.getCalendarsByName(CALENDAR_NAME_ASTRONOMY)[0]];
   
   for (var a = 0; a < main_cals.length; a++) {
+    if (main_cals[a] == null) {
+      debug("WARNING: configured main calendar #" + a + " not found, skipping");
+      continue;
+    }
     // find any outdoor events in calendar
     var events = find_event_for(main_cals[a], target);
     
@@ -85,6 +102,10 @@ function process_events(days_from_today) {
   }
   
   for (var a = 0; a < outside_cals.length; a++) {
+    if (outside_cals[a] == null) {
+      debug("WARNING: configured outside calendar #" + a + " not found, skipping");
+      continue;
+    }
     // find all events in outside calendars and process them
     var events = find_event_for(outside_cals[a], target);
     
@@ -102,8 +123,6 @@ function process_events(days_from_today) {
   } else {
     debug("skipping sleep: " + sleep_ms)
   }
-
-  log_stop("process_events("+days_from_today+")");
 }
 
 function process_event(e) {

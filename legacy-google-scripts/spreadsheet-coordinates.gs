@@ -2,12 +2,11 @@ var SHEET_NAME_LOCATIONS="Locations";
 var CACHE_LOCATIONS={};
 
 function spreadsheet_get_coordinates(location) {
-  location = location.toUpperCase();
-  debug("spreadsheet_get_coordinates(location='" + location + "')");
-  
   if (location == null || location.trim() == "") {
     return null;
   }
+  location = location.toUpperCase();
+  debug("spreadsheet_get_coordinates(location='" + location + "')");
 
   var coordinates = CACHE_LOCATIONS[location];
   

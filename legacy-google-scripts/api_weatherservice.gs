@@ -37,6 +37,10 @@ function weatherservice_get_forecast(event) {
 
       debug("hour_count = " + hour_count)
       for (var i = 0; i < hour_count; i++) {
+        if (j + i >= data_keys.length) {
+          debug("WARNING: forecast ends before the event does, using " + i + " of " + hour_count + " hours");
+          break;
+        }
         forecast = forecasts.data[data_keys[j + i]];
 
         debug("raw forecast = " + JSON.stringify(forecast))

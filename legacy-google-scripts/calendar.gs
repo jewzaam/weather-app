@@ -32,12 +32,7 @@ function process_future() {
 }
 
 function was_accepted(event) {
-  if (event.getGuestList().length == 0) {
-    return true;
-  }
-  var me = event.getGuestByEmail(Session.getActiveUser().getEmail());
-  // not on the guest list (e.g. a calendar shared with me): treat as accepted
-  return (me == null || me.getGuestStatus() != event.getMyStatus().NO)
+  return (event.getGuestList().length == 0 || event.getGuestByEmail(Session.getActiveUser().getEmail()).getGuestStatus() != event.getMyStatus().NO)
 }
 
 function can_process(event) {

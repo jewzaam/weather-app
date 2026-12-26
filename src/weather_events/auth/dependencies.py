@@ -31,7 +31,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from weather_events.auth.session import SessionData, verify_session_token
-from weather_events.config import get_settings
 from weather_events.database.connection import get_db_session
 from weather_events.database.models import User
 
@@ -52,8 +51,8 @@ async def get_session_data(
 
 
 async def get_current_user_optional(
-    session: SessionData | None = Depends(get_session_data),
-    db: AsyncSession = Depends(get_db_session),
+    session: SessionData | None = Depends(get_session_data),  # noqa: B008
+    db: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> User | None:
     """Get the current user if logged in, or None.
 
@@ -64,7 +63,7 @@ async def get_current_user_optional(
 
     # Fetch user from database
     result = await db.execute(
-        select(User).where(User.id == session.user_id, User.is_active == True)
+        select(User).where(User.id == session.user_id, User.is_active.is_(True))
     )
     user = result.scalar_one_or_none()
 
@@ -76,7 +75,7 @@ async def get_current_user_optional(
 
 
 async def get_current_user(
-    user: User | None = Depends(get_current_user_optional),
+    user: User | None = Depends(get_current_user_optional),  # noqa: B008
 ) -> User:
     """Get the current authenticated user.
 
@@ -94,7 +93,7 @@ async def get_current_user(
 
 
 async def require_admin(
-    user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),  # noqa: B008
 ) -> User:
     """Require the current user to be an admin.
 
@@ -110,7 +109,7 @@ async def require_admin(
 
 
 def get_user_id_from_session(
-    session: SessionData | None = Depends(get_session_data),
+    session: SessionData | None = Depends(get_session_data),  # noqa: B008
 ) -> uuid.UUID | None:
     """Get just the user ID from session without database lookup.
 

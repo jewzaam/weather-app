@@ -6,6 +6,7 @@ They can be combined using AND/OR logic to create complex requirements.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from enum import Enum
 from typing import Any
 
@@ -14,7 +15,7 @@ from pydantic import BaseModel, Field
 from weather_events.models.weather import HourlyForecast
 
 
-class ConditionType(str, Enum):
+class ConditionType(str, Enum):  # noqa: UP042
     """Types of weather conditions that can be evaluated."""
 
     # Temperature
@@ -59,7 +60,7 @@ class ConditionType(str, Enum):
     WEATHER_CONDITION = "weather_condition"
 
 
-class ComparisonOperator(str, Enum):
+class ComparisonOperator(str, Enum):  # noqa: UP042
     """Operators for comparing values."""
 
     LESS_THAN = "lt"
@@ -119,7 +120,9 @@ class Condition(BaseModel):
     type: ConditionType = Field(..., description="Type of condition to evaluate")
     operator: ComparisonOperator = Field(..., description="Comparison operator")
     value: Any = Field(..., description="Value to compare against")
-    description: str | None = Field(default=None, description="Human-readable description")
+    description: str | None = Field(
+        default=None, description="Human-readable description"
+    )
     is_required: bool = Field(
         default=True, description="If True, failure blocks the activity"
     )
@@ -162,7 +165,7 @@ class Condition(BaseModel):
 
     def _extract_value(self, forecast: HourlyForecast) -> Any:
         """Extract the relevant value from forecast data."""
-        extractors = {
+        extractors: dict[ConditionType, Callable[[HourlyForecast], Any]] = {
             ConditionType.TEMPERATURE: lambda f: f.temperature_c,
             ConditionType.FEELS_LIKE: lambda f: f.feels_like_c,
             ConditionType.DEW_POINT: lambda f: f.dew_point_c,
@@ -218,7 +221,7 @@ class Condition(BaseModel):
         if actual is None:
             return False  # Can't compare with None
 
-        comparisons = {
+        comparisons: dict[ComparisonOperator, Callable[[Any, Any], bool]] = {
             ComparisonOperator.LESS_THAN: lambda a, e: a < e,
             ComparisonOperator.LESS_THAN_OR_EQUAL: lambda a, e: a <= e,
             ComparisonOperator.GREATER_THAN: lambda a, e: a > e,

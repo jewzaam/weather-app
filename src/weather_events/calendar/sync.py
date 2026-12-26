@@ -22,6 +22,7 @@ Handles syncing events from calendars and updating them with weather data.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -160,6 +161,8 @@ class CalendarSyncService:
         client = await self.get_calendar_client(calendar_sync.user_id)
         if not client:
             sync_result.errors.append("Could not get calendar client")
+            calendar_sync.sync_error = "No Google Calendar connection"
+            await self.db.commit()
             return sync_result
 
         # Determine sync parameters
@@ -174,7 +177,8 @@ class CalendarSyncService:
             time_max = time_min + timedelta(days=30)
 
         try:
-            events, next_sync_token = client.list_events(
+            events, next_sync_token = await asyncio.to_thread(
+                client.list_events,
                 calendar_id=calendar_sync.calendar_id,
                 time_min=time_min,
                 time_max=time_max,
@@ -202,8 +206,12 @@ class CalendarSyncService:
 
         # Update sync state
         calendar_sync.last_sync_at = datetime.now(UTC)
-        calendar_sync.last_sync_token = next_sync_token
-        calendar_sync.sync_error = None
+        if sync_result.errors:
+            # Keep the old token so the failed events are fetched again next time.
+            calendar_sync.sync_error = f"{len(sync_result.errors)} event(s) failed"
+        else:
+            calendar_sync.last_sync_token = next_sync_token
+            calendar_sync.sync_error = None
 
         await self.db.commit()
 

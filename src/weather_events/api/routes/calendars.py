@@ -5,6 +5,8 @@ Handles listing, configuring, and syncing calendars.
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import uuid
 from datetime import datetime
 from typing import Any
@@ -18,6 +20,8 @@ from weather_events.auth.dependencies import get_current_user
 from weather_events.calendar.sync import CalendarSyncService
 from weather_events.database.connection import get_db_session
 from weather_events.database.models import CalendarSync, User
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -100,8 +104,9 @@ async def list_available_calendars(
         )
 
     try:
-        calendars = client.list_calendars()
+        calendars = await asyncio.to_thread(client.list_calendars)
     except Exception as e:
+        logger.exception("Failed to fetch calendars for user %s", user.id)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"Failed to fetch calendars: {str(e)}",

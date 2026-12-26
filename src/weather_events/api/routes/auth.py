@@ -61,9 +61,25 @@ class AuthStatusResponse(BaseModel):
 # Store state tokens temporarily (in production, use Redis or similar)
 _oauth_states: dict[str, datetime] = {}
 
+STATE_TTL_SECONDS = 600
+MAX_PENDING_STATES = 10_000
+
+
+def _prune_states() -> None:
+    """Drop expired state tokens and cap the store so /auth/login cannot grow it."""
+    now = datetime.now(UTC)
+    for key in [
+        k for k, t in _oauth_states.items()
+        if (now - t).total_seconds() >= STATE_TTL_SECONDS
+    ]:
+        del _oauth_states[key]
+    while len(_oauth_states) >= MAX_PENDING_STATES:
+        del _oauth_states[next(iter(_oauth_states))]  # oldest first (insertion order)
+
 
 def _generate_state() -> str:
     """Generate a random state token for OAuth."""
+    _prune_states()
     state = secrets.token_urlsafe(32)
     _oauth_states[state] = datetime.now(UTC)
     return state
@@ -77,7 +93,7 @@ def _verify_state(state: str) -> bool:
     created = _oauth_states.pop(state)
     # State tokens expire after 10 minutes
     age = (datetime.now(UTC) - created).total_seconds()
-    return age < 600
+    return age < STATE_TTL_SECONDS
 
 
 @router.get("/login")
@@ -217,7 +233,7 @@ async def google_callback(
         samesite="lax",
     )
 
-    logger.info(f"User {user.email} logged in")
+    logger.info(f"User {user.id} logged in")
 
     return redirect
 
@@ -234,7 +250,7 @@ async def logout(
     settings = get_settings()
 
     if user:
-        logger.info(f"User {user.email} logged out")
+        logger.info(f"User {user.id} logged out")
 
     response.delete_cookie(
         key=settings.session_cookie_name,

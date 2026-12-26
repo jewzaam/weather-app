@@ -106,6 +106,7 @@ It aggregates data from NOAA models (GFS, HRRR, NBM).
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 from typing import Any
 
@@ -124,6 +125,10 @@ from weather_events.providers.base import (
     ProviderError,
     WeatherProvider,
 )
+
+# The API key is part of the request URL; httpx logs URLs at INFO.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
 
 # Icon to WeatherCondition mapping
 ICON_TO_CONDITION: dict[str, WeatherCondition] = {

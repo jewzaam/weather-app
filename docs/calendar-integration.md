@@ -301,6 +301,10 @@ Weather can be prepended (default) or appended:
 3. Check for sync errors in response
 4. Try manual sync: `POST /api/calendars/{id}/sync`
 
+### Partial Event Failures
+
+If any event fails to process during a sync, `sync_error` is set (for example `2 event(s) failed`) and the sync token is not advanced, so the next sync fetches the same changes again until a sync completes with no event errors. Earlier versions reported success and dropped the failed events.
+
 ### OAuth Token Expired
 
 Tokens are automatically refreshed. If issues persist:

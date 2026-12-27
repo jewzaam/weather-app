@@ -31,6 +31,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from weather_events.auth.session import SessionData, verify_session_token
+from weather_events.config import get_settings
 from weather_events.database.connection import get_db_session
 from weather_events.database.models import User
 

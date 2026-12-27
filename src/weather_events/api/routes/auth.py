@@ -69,7 +69,8 @@ def _prune_states() -> None:
     """Drop expired state tokens and cap the store so /auth/login cannot grow it."""
     now = datetime.now(UTC)
     for key in [
-        k for k, t in _oauth_states.items()
+        k
+        for k, t in _oauth_states.items()
         if (now - t).total_seconds() >= STATE_TTL_SECONDS
     ]:
         del _oauth_states[key]

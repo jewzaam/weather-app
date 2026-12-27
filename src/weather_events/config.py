@@ -62,7 +62,9 @@ class Settings(BaseSettings):
     )
     encryption_salt: str = Field(
         default="",
-        description="Salt for token encryption (derived from SECRET_KEY if not provided)",
+        description=(
+            "Salt for token encryption (derived from SECRET_KEY if not provided)"
+        ),
     )
 
     # Server

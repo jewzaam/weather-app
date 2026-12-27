@@ -1,7 +1,7 @@
 """Tests for sync failure handling, OAuth state store, URL encoding, cookie name."""
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 from urllib.parse import parse_qs, urlparse
@@ -80,7 +80,7 @@ async def test_sync_without_oauth_token_records_error():
 def test_oauth_state_store_is_bounded_and_prunes_expired(monkeypatch):
     auth_routes._oauth_states.clear()
     monkeypatch.setattr(auth_routes, "MAX_PENDING_STATES", 5)
-    old = datetime.now(timezone.utc) - timedelta(seconds=601)
+    old = datetime.now(UTC) - timedelta(seconds=601)
     auth_routes._oauth_states["stale"] = old
     for _ in range(20):
         auth_routes._generate_state()
